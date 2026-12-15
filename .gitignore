@@ -1,0 +1,22 @@
+# Secrets. Never commit these.
+.env
+.env.*
+*.env
+*.pem
+*.key
+secrets.*
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
