@@ -37,28 +37,6 @@ Seven Rarebits in one day takes you all the way down: 6,371 km.
 - **Your burrow** keeps every Rarebit you've ever found.
 - **Leaderboard and crews.** Race everyone, or start a private board and share the code with friends.
 
-## Run it yourself
-
-There's nothing to install or build.
-
-```bash
-git clone https://github.com/AiWithAmman/rarebit.git
-cd rarebit
-python -m http.server 8000
-```
-
-Then open http://localhost:8000.
-
-| File | What's in it |
-| --- | --- |
-| `js/data.js` | 116 questions and their ranked answers |
-| `js/engine.js` | Daily puzzle, answer checking, saving |
-| `js/scene.js` | The tunnel and the rabbit, drawn on canvas |
-| `js/extras.js` | Sound, player names, leaderboard |
-| `js/main.js` | Screens and game flow |
-
-Plain HTML, CSS and JavaScript. The leaderboard runs on Supabase.
-
 ## Privacy
 
 Your answers and streak stay in your browser. If you join the leaderboard, it stores a name the game picks for you, a scrambled ID, your crew code and your daily scores. You can leave and delete all of it from inside the game.
