@@ -70,12 +70,12 @@ globalThis.RBDay = {
   const ROUNDS = 7, SECONDS = 25, CORE = 6371;
 
   const TIERS = [null,
-    { name: 'Grass', points: 10, color: '#7FD48A', mark: '🟩' },
-    { name: 'Topsoil', points: 25, color: '#C9A27E', mark: '🟫' },
-    { name: 'Clay', points: 45, color: '#FF9E7A', mark: '🟧' },
-    { name: 'Bedrock', points: 65, color: '#B9B4D6', mark: '⬜' },
-    { name: 'Fossil', points: 85, color: '#FFE08A', mark: '🦴' },
-    { name: 'Rarebit', points: 100, color: '#FFB3DA', mark: '🐇' }
+    { name: 'Grass', points: 10, color: '#DCD6DF', mark: '🟩' },
+    { name: 'Topsoil', points: 25, color: '#D9C6C6', mark: '🟫' },
+    { name: 'Clay', points: 45, color: '#E2BBA5', mark: '🟧' },
+    { name: 'Bedrock', points: 65, color: '#EAB083', mark: '⬜' },
+    { name: 'Fossil', points: 85, color: '#F0A05F', mark: '🦴' },
+    { name: 'Rarebit', points: 100, color: '#F08A3C', mark: '🐇' }
   ];
   const LAYERS = [
     { name: 'the crust', to: 35 }, { name: 'the upper mantle', to: 660 }, { name: 'the lower mantle', to: 2890 },
