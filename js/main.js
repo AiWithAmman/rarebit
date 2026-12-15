@@ -22,6 +22,9 @@
   const fmt = n => n.toLocaleString('en');
   const touch = matchMedia('(pointer: coarse)').matches;
   const shareLabel = touch && navigator.share ? 'Share result' : 'Copy result';
+  // One scale, always in the same order, so a colour only ever means "how rare".
+  const scale = t => h('div.scale', {}, h('div.steps', { 'aria-hidden': 'true' }, TIERS.slice(1).map((x, i) => h('i' + (i + 1 === t ? '.on' : ''), { style: i + 1 <= t ? 'background:' + x.color : '' }))),
+    h('p.ends', {}, h('span', {}, 'Obvious'), h('span', {}, 'Rare')));
   const tierTag = (t, cls = 'tier') => h('span.' + cls, { style: 'background:' + TIERS[t].color }, TIERS[t].name);
 
   // run = { mode, day, ids, answers: [{ s, t } | { s: null, t: 0 }], deadline, done }
@@ -54,7 +57,10 @@
     const streak = state.stats.last >= day - 1 ? state.stats.streak : 0;
     show('home',
       h('h2', {}, 'Give a right answer nobody else would think of'),
-      h('p', {}, `Seven questions, ${SECONDS} seconds each. Obvious answers scratch the grass. Rare ones dig deep.`),
+      h('p', {}, `Seven questions, ${SECONDS} seconds each. The rarer your answer, the deeper you dig.`),
+      h('dl.eg', { 'aria-label': 'Example: name a fruit' }, h('dt', {}, 'Name a fruit'),
+        h('dd', {}, h('b', {}, 'Apple'), h('i', { style: `width:10%;background:${TIERS[1].color}` }), h('span', {}, '91 km')),
+        h('dd', {}, h('b', {}, 'Cloudberry'), h('i', { style: `width:100%;background:${TIERS[6].color}` }), h('span', {}, '910 km'))),
       h('div.actions', {},
         h('button.btn.main.wide', { type: 'button', onclick: daily }, d && d.done ? `See today’s hole` : d ? `Keep digging hole ${day}` : `Dig hole ${day}`),
         h('button.btn', { type: 'button', onclick: practice }, 'Practice'),
@@ -94,10 +100,10 @@
     input.setAttribute('aria-label', p.q);
     const hint = h('span.say');
     const bite = h('div.bite'), secs = h('output'), root = h('div.root');
-    root.innerHTML = '<svg viewBox="0 0 300 26" preserveAspectRatio="none"><path d="M2 5 C2 0 12 1 22 1 C120 2 240 7 296 12 C300 13 300 14 296 15 C240 20 120 25 22 25 C12 25 2 26 2 21 Z" fill="#F78B1F" stroke="#2A1038" stroke-width="3" vector-effect="non-scaling-stroke"/><g stroke="#2A1038" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"><path d="M40 2v7M78 24v-7M120 3v6M165 22v-5M205 6v4"/></g></svg>';
+    root.innerHTML = '<svg viewBox="0 0 300 26" preserveAspectRatio="none"><path d="M2 5 C2 0 12 1 22 1 C120 2 240 7 296 12 C300 13 300 14 296 15 C240 20 120 25 22 25 C12 25 2 26 2 21 Z" fill="#E8792B"/><g stroke="#C9611A" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"><path d="M40 2v7M78 24v-7M120 3v6M165 22v-5M205 6v4"/></g></svg>';
     root.append(bite);
     const leaves = h('div.leaves');
-    leaves.innerHTML = '<svg viewBox="0 0 30 32" width="30" height="32"><g fill="#3FA66B" stroke="#2A1038" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="13" cy="8" rx="11" ry="4.5" transform="rotate(28 13 8)"/><ellipse cx="13" cy="24" rx="11" ry="4.5" transform="rotate(-28 13 24)"/><ellipse cx="13" cy="16" rx="12" ry="4.5"/></g></svg>';
+    leaves.innerHTML = '<svg viewBox="0 0 30 32" width="30" height="32"><g fill="#7FA98C"><ellipse cx="13" cy="8" rx="11" ry="4.5" transform="rotate(28 13 8)"/><ellipse cx="13" cy="24" rx="11" ry="4.5" transform="rotate(-28 13 24)"/><ellipse cx="13" cy="16" rx="12" ry="4.5"/></g></svg>';
     const timer = h('div.timer', { role: 'timer' }, leaves, root, secs);
 
     const finish = hit => {
@@ -123,7 +129,7 @@
     };
 
     show('play',
-      h('h2', {}, p.q), timer,
+      h('p.step', {}, `Question ${n + 1} of ${ROUNDS}`), h('h2', {}, p.q), timer,
       h('form', { onsubmit: submit }, input, h('button.btn.main', { type: 'submit' }, 'Dig')),
       h('div.hintrow', {}, hint, h('button.link', { type: 'button', onclick: () => finish(null) }, 'Skip')));
     hud(); say(`Question ${n + 1} of ${ROUNDS}. ${p.q}. ${SECONDS} seconds.`);
@@ -152,9 +158,9 @@
     const next = h('button.btn.main.wide', { type: 'button', onclick: () => last ? end() : ask() }, last ? 'See how deep you got' : 'Next question');
     show('play',
       h('div', {},
-        hit ? tierTag(hit[1]) : null,
         h('p.answer', {}, hit ? hit[0] : 'No dig this time'),
-        h('p.gain', {}, hit ? `+${TIERS[hit[1]].points} points, ${fmt(now - before)} km deeper` : 'No answer, so you stay where you are.')),
+        h('p.gain', {}, hit ? h('strong', {}, `${fmt(now - before)} km deeper`) : 'No answer, so you stay where you are.', hit ? ` ${TIERS[hit[1]].name}, ${TIERS[hit[1]].points} points` : ''),
+        hit ? scale(hit[1]) : null),
       h('p.others', {}, hit && hit[1] === 6 ? 'As rare as it gets. Others down here: ' : 'Rarer still: ', rest.join(', ')),
       h('div.actions', {}, next));
     hud();
@@ -368,7 +374,7 @@
     window.RBSound.set(state.sound);
     sound.setAttribute('aria-pressed', state.sound);
     sound.title = state.sound ? 'Turn sound off' : 'Turn sound on'; sound.setAttribute('aria-label', sound.title);
-    sound.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="#2A1038" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8z" fill="#2A1038"/>' + (state.sound ? '<path d="M13.5 7.5c1.4 1.5 1.4 3.5 0 5M16 5c2.8 3 2.8 7 0 10"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>';
+    sound.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="#2B1F33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8z" fill="#2B1F33"/>' + (state.sound ? '<path d="M13.5 7.5c1.4 1.5 1.4 3.5 0 5M16 5c2.8 3 2.8 7 0 10"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>';
   }
   sound.onclick = () => { state.sound = !state.sound; save(); paintSound(); };
   paintSound();
